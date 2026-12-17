@@ -1,80 +1,78 @@
-# Mostra Campus | Jogo da Velha
+# Jogo da Velha
 
-Projeto desenvolvido para a **Mostra Campus 2026.2 da UNINASSAU Caruaru**, como uma forma interativa de apresentar o curso de **Análise e Desenvolvimento de Sistemas (ADS)** aos visitantes do evento.
+Um jogo da velha feito com HTML, CSS e JavaScript puro, criado por alunos de **Análise e Desenvolvimento de Sistemas (ADS)** da UNINASSAU Caruaru.
 
-A proposta foi unir tecnologia e diversão em uma experiência simples: um jogo da velha no qual o visitante desafia uma máquina praticamente imbatível.
+A ideia é simples: você contra uma máquina que praticamente não perde. Ou, se preferir, você contra um amigo.
 
-## Sobre o projeto
+## Modos de jogo
 
-O projeto tem duas páginas, com visual escuro e uma navegação no topo para trocar de modo:
+O jogo tem duas páginas, com visual escuro e um menu no topo para trocar de modo:
 
-- **Contra a máquina** (`index.html`): o visitante desafia o computador;
-- **Em dupla** (`dupla.html`): dois jogadores no mesmo computador, com placar, sem máquina e sem cronômetro. A cada rodada, quem começa troca.
+- **Contra a máquina** (`index.html`): você desafia o computador;
+- **Em dupla** (`dupla.html`): duas pessoas jogam no mesmo computador, com placar e sem cronômetro. A cada rodada, quem começa troca.
 
-No jogo, o visitante informa seu nome, escolhe entre **X** ou **O** e tem 15 segundos para tentar vencer o computador.
+## Contra a máquina
 
-O computador normalmente joga de forma perfeita (algoritmo minimax), sendo impossível de vencer. Porém, cada partida tem 10% de chance (sorteada) de a máquina "se distrair" e jogar de forma simples: se puder ganhar na hora, ela ganha; senão, escolhe uma casa vazia. Nessas partidas o visitante pode vencer e entrar no ranking. A chance pode ser ajustada na constante `CHANCE_MODO_FACIL` do `script.js`.
+Você informa seu nome, escolhe entre **X** ou **O** e tem 15 segundos para tentar vencer.
+
+O computador usa o algoritmo minimax e joga de forma perfeita, então na maior parte das vezes é impossível ganhar dele. Mas cada partida tem 10% de chance (sorteada) de a máquina "se distrair" e jogar de um jeito simples: se puder ganhar na hora, ela ganha; se não, escolhe uma casa vazia. É nessas partidas que dá pra vencer e entrar no ranking.
+
+Quer deixar mais fácil ou mais difícil? É só mudar a constante `CHANCE_MODO_FACIL` no `script.js`.
 
 ## Funcionalidades
 
-- Modo em dupla para jogar com um amigo, com placar de vitórias e empates;
-- Identificação do jogador;
-- Contador de partidas jogadas por cada jogador (salvo no navegador);
+- Modo em dupla, com placar de vitórias e empates;
+- Identificação do jogador pelo nome;
 - Escolha entre X e O;
-- Partidas contra o computador;
-- Computador imbatível, com 10% de chance sorteada de vitória em cada partida;
+- Computador imbatível, com 10% de chance de vitória sorteada em cada partida;
 - Cronômetro de 15 segundos;
 - Avisos de vitória, derrota e empate;
-- Ranking com os 10 melhores vencedores;
+- Ranking com os 10 vencedores mais rápidos;
 - Ranking de tentativas com os 10 jogadores que mais jogaram, mesmo sem vencer;
-- Classificação pelo menor tempo de vitória;
-- Ranking salvo localmente no navegador;
-- Opção de reiniciar a partida;
-- Opção de iniciar um jogo com um novo participante.
+- Contador de partidas de cada jogador;
+- Tudo salvo no próprio navegador;
+- Opção de reiniciar a partida ou começar com outro jogador.
 
-## Tecnologias utilizadas
+## Como jogar
 
-O projeto foi desenvolvido utilizando:
+1. Clique em **Escolher nome** e informe seu nome.
+2. Escolha se quer jogar com **X** ou **O**.
+3. Clique em **Iniciar jogo**.
+4. Tente formar uma sequência de três símbolos antes do computador.
+5. Você tem **15 segundos** para isso.
+
+Você sempre começa a partida, seja com X ou com O. O computador só joga depois da sua primeira jogada.
+
+## Ranking
+
+O ranking guarda até **10 vencedores**, ordenados pelo menor tempo de vitória. Só entra quem venceu a máquina: derrotas, empates e partidas que acabaram pelo tempo ficam de fora.
+
+A aba **Tentativas** mostra os 10 jogadores que mais jogaram, tenham vencido ou não.
+
+Os dados ficam salvos no navegador, usando o `localStorage`.
+
+## Tecnologias
 
 - HTML5
 - CSS3
 - JavaScript
 - LocalStorage
 
-Não foram utilizados frameworks ou bibliotecas JavaScript.
+Nenhum framework ou biblioteca foi usado.
 
-## Como jogar
+## Como rodar
 
-1. Clique em **Escolher nome** e informe seu nome.
-2. Escolha se deseja jogar com **X** ou **O**.
-3. Clique em **Iniciar jogo**.
-4. Tente formar uma sequência de três símbolos antes do computador.
-5. Você terá **15 segundos** para concluir o desafio.
-
-Quem escolhe X ou O sempre começa a partida. O computador só joga depois da primeira jogada do usuário.
-
-Caso o jogador vença, seu nome e tempo poderão entrar no ranking. Quanto mais rápida a vitória, melhor será sua posição.
-
-## Ranking
-
-O ranking registra até **10 vencedores**.
-
-Somente jogadores que venceram o computador são adicionados. Derrotas, empates e partidas encerradas pelo tempo não entram na classificação.
-
-Há também a aba **Tentativas**, que mostra os 10 jogadores com mais partidas jogadas, vencendo ou não.
-
-Os resultados ficam armazenados no navegador através do `localStorage`.
+Não precisa instalar nada: basta abrir o `index.html` no navegador.
 
 ## Estrutura do projeto
 
 ```text
-mostra-campus-jogo-da-velha/
+jogo-da-velha/
 │
-├── index.html
-├── dupla.html
+├── index.html   (contra a máquina)
+├── dupla.html   (em dupla)
 ├── style.css
 ├── script.js
 ├── dupla.js
-├── fundo.jpg
-├── pin-mostra-campus.png
-└── logo-mostra-campus.png
+└── fundo.jpg
+```
