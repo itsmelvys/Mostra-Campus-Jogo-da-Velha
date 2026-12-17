@@ -19,9 +19,21 @@ const textoTempo = document.querySelector("#tempo");
 const caixaTempo = document.querySelector("#caixa-tempo");
 const listaRanking = document.querySelector("#lista-ranking");
 const textoRankingVazio = document.querySelector("#ranking-vazio");
+const painelMaquina = document.querySelector("#maquina");
+const contadorPartidas = document.querySelector("#contador-partidas");
+const chavePartidasPorJogador = "partidasPorJogadorJogoDaVelha";
+const listaTentativas = document.querySelector("#lista-tentativas");
+const textoTentativasVazio = document.querySelector("#tentativas-vazio");
+const abaVencedores = document.querySelector("#aba-vencedores");
+const abaTentativas = document.querySelector("#aba-tentativas");
+const rankingVencedores = document.querySelector("#ranking-vencedores");
+const rankingTentativas = document.querySelector("#ranking-tentativas");
 
 const TEMPO_MAXIMO = 15;
 const chaveRanking = "rankingJogoDaVelha";
+// Chance de a máquina "se distrair" em cada partida (0.1 = 10%, em média 1 a cada 10 partidas).
+// Nessas partidas ela joga no modo fácil e o jogador pode vencer.
+const CHANCE_MODO_FACIL = 0.1;
 
 let tabuleiro = ["", "", "", "", "", "", "", "", ""];
 let jogador = "";
@@ -34,6 +46,7 @@ let esperaComputador = null;
 let tempoRestante = TEMPO_MAXIMO;
 let intervaloTempo = null;
 let ranking = [];
+let modoFacil = false;
 
 const combinacoesVencedoras = [
     [0, 1, 2],
@@ -48,6 +61,15 @@ const combinacoesVencedoras = [
 
 carregarRanking();
 mostrarRanking();
+mostrarRankingTentativas();
+
+abaVencedores.addEventListener("click", function () {
+    mostrarAbaRanking("vencedores");
+});
+
+abaTentativas.addEventListener("click", function () {
+    mostrarAbaRanking("tentativas");
+});
 atualizarInfo();
 
 for (let i = 0; i < casas.length; i++) {
@@ -143,7 +165,7 @@ function atualizarInfo() {
         return;
     }
 
-    info.textContent = nomeJogador + " é " + jogador + " e o computador é " + computador + ".";
+    info.textContent = nomeJogador + " é " + jogador + " e a máquina é " + computador + ".";
 }
 
 function abrirAlertaNome() {
@@ -170,6 +192,7 @@ function salvarNome() {
     botaoNome.classList.add("escolhido");
     fecharAlertaNome();
     atualizarInfo();
+    mostrarPartidasDoJogador();
 
     if (!jogoComecou) {
         mensagem.textContent = "Clique em Iniciar jogo";
@@ -188,6 +211,10 @@ function iniciarJogo() {
     }
 
     limparTabuleiro();
+    modoFacil = Math.random() < CHANCE_MODO_FACIL;
+    somarPartidaDoJogador(nomeJogador);
+    mostrarPartidasDoJogador();
+    mostrarRankingTentativas();
     jogoComecou = true;
     iniciarTemporizador();
     mensagem.textContent = "Sua vez!";
@@ -209,6 +236,7 @@ function fazerJogada(indice) {
     marcarCasa(indice, jogador);
 
     if (verificarVencedor(jogador)) {
+        destacarLinhaVencedora(jogador);
         let tempoDaVitoria = TEMPO_MAXIMO - tempoRestante;
         mensagem.textContent = "Você venceu!";
         finalizarJogo();
@@ -229,7 +257,8 @@ function fazerJogada(indice) {
 
 function chamarComputador() {
     vezDoComputador = true;
-    mensagem.textContent = "O computador está pensando...";
+    painelMaquina.classList.add("pensando");
+    mensagem.textContent = "A máquina está pensando...";
 
     esperaComputador = setTimeout(function () {
         if (jogoTerminou) {
@@ -245,8 +274,15 @@ function jogadaComputador() {
     }
 
     vezDoComputador = false;
+    painelMaquina.classList.remove("pensando");
 
-    let indice = escolherCasaDoComputador();
+    let indice;
+
+    if (modoFacil) {
+        indice = escolherCasaDoComputador();
+    } else {
+        indice = melhorJogadaMinimax();
+    }
 
     if (indice === -1) {
         return;
@@ -255,9 +291,10 @@ function jogadaComputador() {
     marcarCasa(indice, computador);
 
     if (verificarVencedor(computador)) {
-        mensagem.textContent = "O computador venceu!";
+        destacarLinhaVencedora(computador);
+        mensagem.textContent = "A máquina venceu!";
         finalizarJogo();
-        mostrarAlerta("Você perdeu!", "O computador venceu a partida.");
+        mostrarAlerta("Você perdeu!", "A máquina venceu a partida.");
         return;
     }
 
@@ -271,6 +308,207 @@ function jogadaComputador() {
     mensagem.textContent = "Sua vez!";
 }
 
+// Partidas jogadas por cada jogador (salvo no navegador).
+// O nome é comparado sem diferenciar maiúsculas/minúsculas: "Ana" e "ana" são a mesma pessoa.
+// Formato salvo: { "ana": { nome: "Ana", partidas: 3 }, ... }
+function carregarPartidasPorJogador() {
+    let salvo = {};
+
+    try {
+        salvo = JSON.parse(localStorage.getItem(chavePartidasPorJogador)) || {};
+    } catch (erro) {
+        salvo = {};
+    }
+
+    if (typeof salvo !== "object" || Array.isArray(salvo)) {
+        salvo = {};
+    }
+
+    let partidas = {};
+
+    for (let chave in salvo) {
+        let valor = salvo[chave];
+
+        // Versão antiga guardava só o número de partidas.
+        if (typeof valor === "number") {
+            valor = { nome: chave, partidas: valor };
+        }
+
+        if (valor && typeof valor.nome === "string" && typeof valor.partidas === "number" && valor.partidas > 0) {
+            partidas[chave] = { nome: valor.nome, partidas: valor.partidas };
+        }
+    }
+
+    return partidas;
+}
+
+function chaveDoJogador(nome) {
+    return nome.trim().toLowerCase();
+}
+
+function partidasDoJogador(nome) {
+    let registro = carregarPartidasPorJogador()[chaveDoJogador(nome)];
+
+    if (!registro) {
+        return 0;
+    }
+
+    return registro.partidas;
+}
+
+function somarPartidaDoJogador(nome) {
+    let partidas = carregarPartidasPorJogador();
+    let chave = chaveDoJogador(nome);
+    let anterior = partidas[chave] ? partidas[chave].partidas : 0;
+
+    partidas[chave] = { nome: nome.trim(), partidas: anterior + 1 };
+    localStorage.setItem(chavePartidasPorJogador, JSON.stringify(partidas));
+}
+
+function mostrarPartidasDoJogador() {
+    if (nomeJogador === "") {
+        contadorPartidas.classList.add("escondido");
+        return;
+    }
+
+    let total = partidasDoJogador(nomeJogador);
+    let texto = total === 1 ? " partida jogada" : " partidas jogadas";
+
+    contadorPartidas.innerHTML = "";
+    let numero = document.createElement("strong");
+    numero.textContent = total;
+    contadorPartidas.appendChild(numero);
+    contadorPartidas.appendChild(document.createTextNode(texto));
+    contadorPartidas.classList.remove("escondido");
+}
+
+function mostrarRankingTentativas() {
+    let partidas = carregarPartidasPorJogador();
+    let jogadores = [];
+
+    for (let chave in partidas) {
+        jogadores.push(partidas[chave]);
+    }
+
+    jogadores.sort(function (a, b) {
+        if (b.partidas !== a.partidas) {
+            return b.partidas - a.partidas;
+        }
+        return a.nome.localeCompare(b.nome, "pt-BR");
+    });
+
+    jogadores = jogadores.slice(0, 10);
+    listaTentativas.innerHTML = "";
+
+    if (jogadores.length === 0) {
+        textoTentativasVazio.classList.remove("escondido");
+        return;
+    }
+
+    textoTentativasVazio.classList.add("escondido");
+
+    for (let i = 0; i < jogadores.length; i++) {
+        let item = document.createElement("li");
+
+        let posicao = document.createElement("span");
+        posicao.className = "posicao";
+        posicao.textContent = (i + 1) + "º";
+
+        let nome = document.createElement("span");
+        nome.className = "nome-ranking";
+        nome.textContent = jogadores[i].nome;
+
+        let total = document.createElement("span");
+        total.className = "tempo-ranking";
+        total.textContent = jogadores[i].partidas + (jogadores[i].partidas === 1 ? " partida" : " partidas");
+
+        item.appendChild(posicao);
+        item.appendChild(nome);
+        item.appendChild(total);
+        listaTentativas.appendChild(item);
+    }
+}
+
+function mostrarAbaRanking(aba) {
+    let vencedores = aba === "vencedores";
+
+    abaVencedores.classList.toggle("ativa", vencedores);
+    abaTentativas.classList.toggle("ativa", !vencedores);
+    abaVencedores.setAttribute("aria-selected", String(vencedores));
+    abaTentativas.setAttribute("aria-selected", String(!vencedores));
+    rankingVencedores.classList.toggle("escondido", !vencedores);
+    rankingTentativas.classList.toggle("escondido", vencedores);
+}
+
+function melhorJogadaMinimax() {
+    let melhorPontuacao = -1000;
+    let jogada = -1;
+
+    for (let i = 0; i < tabuleiro.length; i++) {
+        if (tabuleiro[i] === "") {
+            tabuleiro[i] = computador;
+            let pontuacao = minimax(false, 0);
+            tabuleiro[i] = "";
+
+            if (pontuacao > melhorPontuacao) {
+                melhorPontuacao = pontuacao;
+                jogada = i;
+            }
+        }
+    }
+
+    return jogada;
+}
+
+function minimax(vezDoComp, profundidade) {
+    if (verificarVencedor(computador)) {
+        return 10 - profundidade;
+    }
+
+    if (verificarVencedor(jogador)) {
+        return profundidade - 10;
+    }
+
+    if (verificarEmpate()) {
+        return 0;
+    }
+
+    if (vezDoComp) {
+        let melhor = -1000;
+
+        for (let i = 0; i < tabuleiro.length; i++) {
+            if (tabuleiro[i] === "") {
+                tabuleiro[i] = computador;
+                let pontuacao = minimax(false, profundidade + 1);
+                tabuleiro[i] = "";
+
+                if (pontuacao > melhor) {
+                    melhor = pontuacao;
+                }
+            }
+        }
+
+        return melhor;
+    }
+
+    let pior = 1000;
+
+    for (let i = 0; i < tabuleiro.length; i++) {
+        if (tabuleiro[i] === "") {
+            tabuleiro[i] = jogador;
+            let pontuacao = minimax(true, profundidade + 1);
+            tabuleiro[i] = "";
+
+            if (pontuacao < pior) {
+                pior = pontuacao;
+            }
+        }
+    }
+
+    return pior;
+}
+
+// Modo fácil: ganha se puder, senão joga numa casa vazia aleatória.
 function escolherCasaDoComputador() {
     for (let i = 0; i < tabuleiro.length; i++) {
         if (tabuleiro[i] === "") {
@@ -315,6 +553,19 @@ function verificarVencedor(simbolo) {
     return false;
 }
 
+function destacarLinhaVencedora(simbolo) {
+    for (let i = 0; i < combinacoesVencedoras.length; i++) {
+        let linha = combinacoesVencedoras[i];
+
+        if (tabuleiro[linha[0]] === simbolo && tabuleiro[linha[1]] === simbolo && tabuleiro[linha[2]] === simbolo) {
+            for (let j = 0; j < linha.length; j++) {
+                casas[linha[j]].classList.add("vencedora");
+            }
+            return;
+        }
+    }
+}
+
 function verificarEmpate() {
     for (let i = 0; i < tabuleiro.length; i++) {
         if (tabuleiro[i] === "") {
@@ -339,12 +590,14 @@ function limparTabuleiro() {
     jogoTerminou = false;
     jogoComecou = false;
     vezDoComputador = false;
+    painelMaquina.classList.remove("pensando");
     esconderAlerta();
 
     for (let i = 0; i < casas.length; i++) {
         casas[i].textContent = "";
         casas[i].classList.remove("x");
         casas[i].classList.remove("o");
+        casas[i].classList.remove("vencedora");
     }
 }
 
@@ -421,6 +674,7 @@ function finalizarJogo() {
     jogoTerminou = true;
     jogoComecou = false;
     vezDoComputador = false;
+    painelMaquina.classList.remove("pensando");
 
     if (esperaComputador !== null) {
         clearTimeout(esperaComputador);
@@ -441,8 +695,8 @@ function tempoEsgotado() {
         esperaComputador = null;
     }
 
-    mensagem.textContent = "O tempo acabou! O computador venceu!";
-    mostrarAlerta("Você perdeu!", "O tempo acabou e o computador venceu.");
+    mensagem.textContent = "O tempo acabou! A máquina venceu!";
+    mostrarAlerta("Você perdeu!", "O tempo acabou e a máquina venceu.");
 }
 
 function marcarCasa(indice, simbolo) {
@@ -477,6 +731,7 @@ function novoJogo() {
 
     fecharAlertaNome();
     atualizarInfo();
+    mostrarPartidasDoJogador();
     mensagem.textContent = "Escolha o nome, o símbolo e clique em Iniciar jogo";
 }
 

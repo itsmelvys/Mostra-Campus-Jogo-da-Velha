@@ -5,123 +5,152 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Jogo da Velha | Mostra Campus</title>
+    <title>Jogo da Velha vs. Máquina | Mostra Campus</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
     <header class="topo">
-        <a href="index.html" class="topo-logo-link">
-            <div class="topo-pin">
-                <img src="pin-mostra-campus.png" alt="Pin Mostra Campus">
+        <div class="marca">
+            <svg class="marca-icone" viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M11 3v26M21 3v26M3 11h26M3 21h26" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <path d="M4.5 4.5l4 4M8.5 4.5l-4 4" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" />
+                <circle cx="16" cy="16" r="2.6" fill="none" stroke="#fbbf24" stroke-width="2" />
+                <path d="M23.5 23.5l4 4M27.5 23.5l-4 4" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <div>
+                <p class="marca-nome">Jogo da Velha</p>
+                <p class="marca-sub">Você <span>vs.</span> Máquina</p>
             </div>
-            <div class="topo-logo-nome">
-                <img src="logo-mostra-campus.png" alt="Mostra Campus">
-            </div>
-        </a>
+        </div>
 
-        <nav class="menu" aria-label="Menu">
-            <a class="menu-item ativo" href="index.html">Início</a>
-            <a class="menu-item" href="sobre.html">Sobre o curso</a>
+        <nav class="modos" aria-label="Modo de jogo">
+            <a class="modo ativo" href="index.html" aria-current="page">Contra a máquina</a>
+            <a class="modo" href="dupla.html">Em dupla</a>
         </nav>
 
-        <span class="selo">Análise e Desenvolvimento de Sistemas</span>
-
-        <svg class="topo-onda" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
-            <path fill="#ffd000" d="M0 16C180 42 340 4 520 18c190 16 300-24 500 2 140 18 280 8 420-6v34H0z" />
-        </svg>
+        <span class="selo">Mostra Campus 2026.2 · ADS UNINASSAU Caruaru</span>
     </header>
 
     <main class="pagina">
         <aside class="coluna-esquerda">
-            <h2 class="chamada">
-                Tecnologia também<br>
-                pode ser <span class="destaque">diversão</span>.<br>
-                Aceita o desafio?
-            </h2>
+            <div class="painel desafio">
+                <p class="rotulo">O desafio</p>
+                <h2 class="chamada">A máquina nunca perde.<span>…quase.</span></h2>
+                <p class="desafio-texto">
+                    Ela calcula todas as jogadas possíveis antes de mexer uma peça.
+                    Mas dizem que, de vez em quando, ela se distrai.
+                </p>
 
-            <p class="experiencia">
-                Teste sua estratégia<br>
-                contra o nosso jogo<br>
-                da velha do campus!
-            </p>
+                <ol class="regras">
+                    <li><span>1</span>Escolha seu nome e seu símbolo.</li>
+                    <li><span>2</span>Você começa e tem 15 segundos.</li>
+                    <li><span>3</span>Venceu? Seu nome entra no ranking.</li>
+                </ol>
+            </div>
         </aside>
 
         <section class="coluna-centro">
-            <h1 class="titulo">
-                Jogo <span>da</span> Velha
-            </h1>
-            <p class="subtitulo">Estratégia também conecta você ao futuro!</p>
-
-            <p class="escolha-texto">Escolha seu nome, o símbolo e depois inicie o jogo.</p>
+            <h1 class="titulo">Consegue vencer<br>a <span>máquina</span>?</h1>
 
             <div class="escolhas">
-                <button type="button" id="escolher-nome">Escolher nome</button>
-                <button type="button" id="escolher-x">Jogar com X</button>
-                <button type="button" id="escolher-o">Jogar com O</button>
+                <button type="button" id="escolher-nome" class="botao botao-contorno">Escolher nome</button>
+                <button type="button" id="escolher-x" class="botao botao-x">Jogar com X</button>
+                <button type="button" id="escolher-o" class="botao botao-o">Jogar com O</button>
             </div>
 
-            <p id="info">Escolha um nome e um símbolo para começar.</p>
-
-            <div class="tabuleiro-caixa">
-                <div class="tabuleiro">
-                    <button type="button" class="casa"></button>
-                    <button type="button" class="casa"></button>
-                    <button type="button" class="casa"></button>
-                    <button type="button" class="casa"></button>
-                    <button type="button" class="casa"></button>
-                    <button type="button" class="casa"></button>
-                    <button type="button" class="casa"></button>
-                    <button type="button" class="casa"></button>
-                    <button type="button" class="casa"></button>
-                </div>
+            <div class="info-linha">
+                <p id="info">Escolha um nome e um símbolo para começar.</p>
+                <span id="contador-partidas" class="contador-partidas escondido"></span>
             </div>
 
-            <p id="mensagem">Escolha o nome, o símbolo e clique em Iniciar jogo</p>
+            <div class="tabuleiro">
+                <button type="button" class="casa" aria-label="Casa 1"></button>
+                <button type="button" class="casa" aria-label="Casa 2"></button>
+                <button type="button" class="casa" aria-label="Casa 3"></button>
+                <button type="button" class="casa" aria-label="Casa 4"></button>
+                <button type="button" class="casa" aria-label="Casa 5"></button>
+                <button type="button" class="casa" aria-label="Casa 6"></button>
+                <button type="button" class="casa" aria-label="Casa 7"></button>
+                <button type="button" class="casa" aria-label="Casa 8"></button>
+                <button type="button" class="casa" aria-label="Casa 9"></button>
+            </div>
+
+            <p id="mensagem" aria-live="polite">Escolha o nome, o símbolo e clique em Iniciar jogo</p>
 
             <div class="acoes">
-                <button type="button" id="iniciar">Iniciar jogo</button>
-                <button type="button" id="reiniciar">
+                <button type="button" id="iniciar" class="botao botao-primario">Iniciar jogo</button>
+                <button type="button" id="reiniciar" class="botao botao-contorno">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path fill="currentColor" d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 13c0-4.42-3.58-8-8-8zm-5.3 3.2L5.24 6.74A7.93 7.93 0 0 0 4 13c0 4.42 3.58 8 8 8v4l5-5-5-5v4c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8z" />
                     </svg>
-                    Reiniciar jogo
+                    Reiniciar
                 </button>
-                <button type="button" id="novo-jogo">Novo Jogo</button>
+                <button type="button" id="novo-jogo" class="botao botao-contorno">Novo jogador</button>
             </div>
         </section>
 
         <aside class="coluna-direita">
-            <div class="temporizador" id="caixa-tempo">
-                <p class="temporizador-titulo">Tempo</p>
+            <div class="painel maquina" id="maquina">
+                <div class="maquina-rosto" aria-hidden="true">
+                    <span class="maquina-olho"></span>
+                    <span class="maquina-olho"></span>
+                </div>
+                <div>
+                    <p class="rotulo">Máquina</p>
+                    <p class="maquina-status">
+                        <span class="status-observando">Observando você</span>
+                        <span class="status-pensando">Calculando…</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="painel temporizador" id="caixa-tempo">
+                <p class="rotulo">Tempo</p>
                 <p id="tempo">0:15</p>
                 <p class="temporizador-texto">para vencer o desafio</p>
             </div>
 
-            <div class="ranking" id="caixa-ranking">
-                <p class="ranking-titulo">Ranking</p>
-                <p class="ranking-texto">Só entra quem venceu</p>
-                <ol id="lista-ranking"></ol>
-                <p class="ranking-vazio" id="ranking-vazio">Nenhum vencedor ainda.</p>
+            <div class="painel ranking" id="caixa-ranking">
+                <div class="ranking-topo">
+                    <p class="rotulo">Ranking</p>
+                    <div class="ranking-abas" role="tablist" aria-label="Tipo de ranking">
+                        <button type="button" class="aba ativa" id="aba-vencedores" role="tab" aria-selected="true" aria-controls="ranking-vencedores">Vencedores</button>
+                        <button type="button" class="aba" id="aba-tentativas" role="tab" aria-selected="false" aria-controls="ranking-tentativas">Tentativas</button>
+                    </div>
+                </div>
+
+                <div id="ranking-vencedores" role="tabpanel">
+                    <p class="ranking-texto">Menor tempo para vencer a máquina</p>
+                    <ol id="lista-ranking" class="lista-ranking"></ol>
+                    <p class="ranking-vazio" id="ranking-vazio">Ninguém venceu ainda.</p>
+                </div>
+
+                <div id="ranking-tentativas" class="escondido" role="tabpanel">
+                    <p class="ranking-texto">Quem mais desafiou a máquina</p>
+                    <ol id="lista-tentativas" class="lista-ranking"></ol>
+                    <p class="ranking-vazio" id="tentativas-vazio">Ninguém jogou ainda.</p>
+                </div>
             </div>
         </aside>
     </main>
 
-    <p class="rodape-esquerda">UNINASSAU CARUARU -<br>MOSTRA CAMPUS 2026.2</p>
-    <p class="rodape-direita">Desenvolvido pelas turmas de ADS<br>da Uninassau Caruaru</p>
+    <footer class="rodape">
+        Desenvolvido pelas turmas de Análise e Desenvolvimento de Sistemas · UNINASSAU Caruaru
+    </footer>
 
     <div id="alerta-vitoria" class="alerta" aria-hidden="true">
         <div class="alerta-caixa">
             <h2 id="alerta-titulo">Parabéns!</h2>
             <p id="alerta-texto">Você venceu o jogo da velha!</p>
             <div class="alerta-acoes">
-                <button type="button" id="alerta-reiniciar">Reiniciar jogo</button>
-                <button type="button" id="alerta-novo-jogo">Novo Jogo</button>
+                <button type="button" id="alerta-reiniciar" class="botao botao-primario">Jogar de novo</button>
+                <button type="button" id="alerta-novo-jogo" class="botao botao-contorno">Novo jogador</button>
             </div>
         </div>
     </div>
@@ -131,8 +160,8 @@
             <h2>Seu nome</h2>
             <p>Digite como você quer aparecer no ranking.</p>
             <label class="campo-nome" for="campo-nome">Nome do jogador</label>
-            <input type="text" id="campo-nome" maxlength="16" placeholder="Ex: Ana">
-            <button type="button" id="salvar-nome">Salvar nome</button>
+            <input type="text" id="campo-nome" maxlength="16" placeholder="Ex: Ana" autocomplete="off">
+            <button type="button" id="salvar-nome" class="botao botao-primario">Salvar nome</button>
         </div>
     </div>
 
